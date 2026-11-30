@@ -95,6 +95,29 @@ main{padding-block:24px 40px}
 .rec-h .step{font-family:var(--font-num);font-size:12px;font-weight:700;color:var(--accent);background:var(--accent-soft);border-radius:6px;padding:2px 8px;white-space:nowrap}
 .rec-h h3{margin:0;font-size:16px;letter-spacing:-.02em}
 .lead{margin:0 0 14px;color:var(--ink-2)}
+.pf-tabs{max-width:320px;margin:4px 0 14px}
+.pf-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.pf{border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0;background:var(--surface)}
+.pf.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+.pf-h{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.pf-h b{font-size:15px;letter-spacing:-.02em}
+.pf-d{margin:0;font-size:12.5px;color:var(--ink-2);min-height:3em}
+.stackbar.sm{height:12px;border-radius:4px}
+.pf-list{list-style:none;margin:0;padding:0;display:grid;gap:4px;font-size:12.5px}
+.pf-list li{display:flex;align-items:center;gap:4px}
+.pf-list li b{margin-left:auto;font-family:var(--font-num);font-variant-numeric:tabular-nums}
+.pf-m{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0;padding-top:12px;border-top:1px solid var(--line)}
+.pf-m dt{font-size:11px;color:var(--ink-3)}
+.pf-m dd{margin:0;font-family:var(--font-num);font-weight:600;font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pf-f{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:auto;flex-wrap:wrap}
+.pill{display:inline-block;font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.pill.ok{background:var(--good-soft);color:var(--good)}
+.pill.warn{background:var(--warn-soft);color:var(--warn)}
+.pill.sel{background:var(--accent-soft);color:var(--accent)}
+.pf .btn{padding:7px 12px;font-size:12.5px}
+.pf.on .btn{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.lead .reset{border:0;background:none;color:var(--accent);font-weight:600;cursor:pointer;padding:0;margin-left:6px;text-decoration:underline}
+
 .stackbar{display:flex;height:40px;border-radius:10px;overflow:hidden;gap:2px;background:var(--surface-2)}
 .stackbar div{display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.35);min-width:0;white-space:nowrap;overflow:hidden}
 .items{display:grid;gap:10px;margin-top:14px}
@@ -230,6 +253,17 @@ footer p{margin:4px 0;max-width:100ch}
         <div class="items" id="mixItems"></div>
       </section>
 
+      <section class="card">
+        <div class="rec-h"><span class="step">예시</span><h3>성향별 예시 포트폴리오</h3></div>
+        <p class="lead" style="font-size:12.5px">고객과 함께 비교해 보며 고르세요. 카드의 월 연금은 지금 입력한 고객 조건과 같은 수령 기간 기준이며, 고르면 위의 모든 계산에 적용됩니다.</p>
+        <div class="seg pf-tabs" id="pfTabs" role="group" aria-label="예시 포트폴리오 성향">
+          <button type="button" data-v="safe" aria-pressed="false">안정형</button>
+          <button type="button" data-v="mid" aria-pressed="true">중립형</button>
+          <button type="button" data-v="aggr" aria-pressed="false">공격형</button>
+        </div>
+        <div class="pf-grid" id="pfGrid"></div>
+      </section>
+
       <div class="cols">
         <section class="card">
           <div class="rec-h"><span class="step">추천 3</span><h3 id="planTitle">퇴직연금</h3></div>
@@ -283,7 +317,7 @@ function won(v){if(!isFinite(v))return '-';const s=v<0?'−':'';let t=Math.round
 function wonRough(v){const t=Math.abs(v);if(t>=10000)return (v/10000).toFixed(t>=100000?0:1).replace(/\.0$/,'')+'억원';return Math.round(v).toLocaleString('ko-KR')+'만원';}
 const pct=(v,d=1)=>(v*100).toFixed(d).replace(/\.0$/,'')+'%';
 
-const state={plan:'db',risk:'mid'};
+const state={plan:'db',risk:'mid',pf:null,view:'mid'};
 const PERSONAS=[
   {age:28,income:300,plan:'dc',budget:30,risk:'aggr',retire:60,have:0},
   {age:35,income:450,plan:'db',budget:50,risk:'mid',retire:60,have:500},
@@ -300,6 +334,19 @@ const ASSETS={
   dep:{name:'원리금보장',ex:'정기예금 등 (IRP·DC에서만 편입 가능)',r:.03,d:.03,risk:false,where:'IRP에 담기',color:'var(--c5)'}
 };
 const MIX={safe:{os:20,tdf:20,bond:40,dep:20},mid:{os:40,div:10,tdf:25,bond:25},aggr:{os:55,div:15,tdf:30}};
+const PORTFOLIOS=[
+  {id:'safe-base',risk:'safe',base:true,name:'안정 기본형',desc:'채권과 원리금보장으로 변동을 줄이고, 해외주식 20%로 물가를 따라갑니다.'},
+  {id:'safe-keep',risk:'safe',name:'원금 지킴형',desc:'은퇴가 가깝거나 손실을 견디기 어려운 고객용. 주식 직접 투자 없이 TDF로만 성장분을 둡니다.',mix:{dep:50,bond:30,tdf:20}},
+  {id:'safe-income',risk:'safe',name:'채권 인컴형',desc:'채권 이자와 배당으로 꾸준한 분배금을 쌓습니다. 연금 수령기 직전 고객에게 맞습니다.',mix:{bond:50,dep:20,tdf:20,div:10}},
+  {id:'mid-base',risk:'mid',base:true,name:'균형 기본형',desc:'해외주식과 배당으로 성장, TDF와 채권으로 균형. 가장 무난한 출발점입니다.'},
+  {id:'mid-tdf',risk:'mid',name:'TDF 올인원',desc:'관리가 어려운 고객용. TDF 하나로 은퇴 시점까지 비중이 자동 조정되고 IRP에 100% 담을 수 있습니다.',mix:{tdf:100}},
+  {id:'mid-div',risk:'mid',name:'배당 인컴형',desc:'배당 ETF 비중을 높여 분배금을 재투자합니다. 과세이연 효과가 크게 나는 구성입니다.',mix:{div:30,os:20,bond:30,tdf:20}},
+  {id:'aggr-base',risk:'aggr',base:true,name:'성장 기본형',desc:'주식 70%로 IRP·DC 한도를 꽉 채우고, 나머지는 TDF로 둡니다.'},
+  {id:'aggr-us',risk:'aggr',name:'미국 성장 집중형',desc:'미국 지수 ETF 70%와 TDF 30%. 단순하고 장기 성장에 집중합니다.',mix:{os:70,tdf:30}},
+  {id:'aggr-all',risk:'aggr',name:'주식 100%형',desc:'젊고 기간이 긴 고객용. 위험자산 70% 한도가 없는 연금저축에서만 가능합니다.',mix:{os:80,div:20}}
+];
+const pfMix=(p,age)=>p.base?mixFor(p.risk,age):{...p.mix};
+function mixStats(m){let r=0,dy=0,rw=0;Object.entries(m).forEach(([k,w])=>{r+=ASSETS[k].r*w/100;dy+=ASSETS[k].d*w/100;if(ASSETS[k].risk)rw+=w;});return {r,dy,rw};}
 function mixFor(risk,age){const m={...MIX[risk]};if(age>=50){const s=Math.min(10,m.os||0);m.os-=s;m.bond=(m.bond||0)+s;}return m;}
 
 /* 계산 */
@@ -335,9 +382,9 @@ function run(){
   const pensionAnnual=pss+irp+pssExtra;
 
   // 추천 2: 운용 비중
-  const mix=mixFor(state.risk,age);
-  let r=0,dy=0,riskW=0;
-  Object.entries(mix).forEach(([k,w])=>{r+=ASSETS[k].r*w/100;dy+=ASSETS[k].d*w/100;if(ASSETS[k].risk)riskW+=w;});
+  const pfSel=state.pf?PORTFOLIOS.find(p=>p.id===state.pf):null;
+  const mix=pfSel?pfMix(pfSel,age):mixFor(state.risk,age);
+  const {r,dy,rw:riskW}=mixStats(mix);
 
   const main=project({years,annual:pensionAnnual,have,r,nonCreditedAnnual:pssExtra,retire});
   const PN=main.N;const monthly=main.out.net/(PN*12);
@@ -374,9 +421,29 @@ function run(){
 
   // 추천 2
   const ents=Object.entries(mix).filter(([,w])=>w>0);
-  $('#mixLead').textContent=`${riskName}${age>=50?'이고 50대 이상이라 주식 비중을 조금 낮춘':' 기준'} 비중입니다. 위험자산 ${riskW}%로 IRP·DC 한도(70%) 안이며, 예상 수익률은 연 ${pct(r)}입니다(가정).`;
+  $('#mixLead').innerHTML=pfSel
+    ?`예시 포트폴리오 <b>${pfSel.name}</b>을 적용했습니다. 위험자산 ${riskW}%${riskW>70?'로 IRP·DC 한도(70%)를 넘으므로 <b>연금저축에서만</b> 운용하세요. 예상':'로 IRP·DC 한도(70%) 안이며, 예상'} 수익률은 연 ${pct(r)}입니다(가정).<button type="button" class="reset" id="pfReset">기본 추천으로 되돌리기</button>`
+    :`${riskName}${age>=50?'이고 50대 이상이라 주식 비중을 조금 낮춘':' 기준'} 비중입니다. 위험자산 ${riskW}%로 IRP·DC 한도(70%) 안이며, 예상 수익률은 연 ${pct(r)}입니다(가정). 아래 예시 포트폴리오로 바꿔 볼 수 있습니다.`;
   $('#mixBar').innerHTML=ents.map(([k,w])=>`<div style="flex:${w};background:${ASSETS[k].color}">${w>=12?w+'%':''}</div>`).join('');
-  $('#mixItems').innerHTML=ents.map(([k,w])=>`<div class="item"><span class="sw" style="background:${ASSETS[k].color}"></span><div><div class="t">${ASSETS[k].name}<span class="tag">${ASSETS[k].where}</span></div><div class="s">${ASSETS[k].ex}</div></div><div class="amt">${w}%<small>${budget>0?'월 '+won(budget*w/100):''}</small></div></div>`).join('');
+  $('#mixItems').innerHTML=ents.map(([k,w])=>`<div class="item"><span class="sw" style="background:${ASSETS[k].color}"></span><div><div class="t">${ASSETS[k].name}<span class="tag">${riskW>70?'연금저축에 담기':ASSETS[k].where}</span></div><div class="s">${ASSETS[k].ex}</div></div><div class="amt">${w}%<small>${budget>0?'월 '+won(budget*w/100):''}</small></div></div>`).join('');
+
+  // 예시 포트폴리오
+  const view=state.view||state.risk;
+  document.querySelectorAll('#pfTabs button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===view)));
+  $('#pfGrid').innerHTML=PORTFOLIOS.filter(p=>p.risk===view).map(p=>{
+    const m=pfMix(p,age),st=mixStats(m),e=Object.entries(m).filter(([,w])=>w>0);
+    const pj=project({years,annual:pensionAnnual,have,r:st.r,nonCreditedAnnual:pssExtra,retire,N:PN});
+    const mon=pj.out.net/(PN*12);
+    const on=state.pf?state.pf===p.id:(p.base&&p.risk===state.risk);
+    return `<article class="pf${on?' on':''}">
+      <div class="pf-h"><b>${p.name}</b>${on?'<span class="pill sel">적용 중</span>':(p.base?'<span class="pill sel" style="background:var(--surface-2);color:var(--ink-2)">기본 추천</span>':'')}</div>
+      <p class="pf-d">${p.desc}${p.base&&age>=50?' 50세 이상이라 해외주식 10%p를 채권으로 옮겼습니다.':''}</p>
+      <div class="stackbar sm">${e.map(([k,w])=>`<div style="flex:${w};background:${ASSETS[k].color}"></div>`).join('')}</div>
+      <ul class="pf-list">${e.map(([k,w])=>`<li><span class="sw-i" style="background:${ASSETS[k].color}"></span>${ASSETS[k].name}<b>${w}%</b></li>`).join('')}</ul>
+      <dl class="pf-m"><div><dt>예상 수익률</dt><dd>연 ${pct(st.r)}</dd></div><div><dt>위험자산</dt><dd>${st.rw}%</dd></div><div><dt>예상 월 연금</dt><dd>${budget>0||have>0?won(mon):'-'}</dd></div></dl>
+      <div class="pf-f">${st.rw<=70?'<span class="pill ok">IRP·DC·연금저축</span>':'<span class="pill warn">연금저축 전용</span>'}<button type="button" class="btn" data-pf="${p.id}">${on?'적용 중':'이걸로 계산'}</button></div>
+    </article>`;
+  }).join('');
 
   // 추천 3
   const pn=[];
@@ -419,7 +486,7 @@ function run(){
   if(budget>0)talk.push(`고객님은 총급여가 5,500만원 ${yearIncome<=5500?'이하라':'을 넘어'} 연금계좌에 넣은 돈의 <b>${pct(rate)}</b>를 연말정산 때 돌려받습니다. 매달 ${won(budget)}이면 올해 약 <b>${won(refund)}</b>입니다.`);
   talk.push('같은 ETF라도 일반계좌에서는 분배금과 매매차익에 15.4%를 내지만, 연금계좌에서는 세금 없이 재투자하다가 연금으로 받을 때 <b>3.3~5.5%</b>만 냅니다.');
   if(budget>0)talk.push(A>600?'연금저축을 월 50만원까지 먼저 채우고 나머지는 IRP에 넣으시면, 공제는 최대로 받으면서 급할 때 꺼낼 수 있는 돈도 남겨 둘 수 있습니다.':'연금저축 하나로 시작하시면 공제를 받으면서도 필요할 때 인출할 수 있습니다.');
-  talk.push(`${riskName} 기준으로 ${ents.map(([k,w])=>ASSETS[k].name+' '+w+'%').join(', ')}로 나눠 담는 것을 제안드립니다. 주식형은 연금저축에, TDF·채권형은 IRP에 담으면 위험자산 한도 관리가 쉽습니다.`);
+  talk.push(`${pfSel?pfSel.name+' 포트폴리오로':riskName+' 기준으로'} ${ents.map(([k,w])=>ASSETS[k].name+' '+w+'%').join(', ')}로 나눠 담는 것을 제안드립니다. ${riskW>70?'위험자산이 70%를 넘으므로 연금저축 계좌에서 운용합니다.':'주식형은 연금저축에, TDF·채권형은 IRP에 담으면 위험자산 한도 관리가 쉽습니다.'}`);
   if(budget>0)talk.push(`이대로 ${retire}세까지 ${years}년 모으시면 연 ${pct(r)} 가정에서 약 <b>${wonRough(main.P)}</b>이 되고, ${PN}년간 매달 약 <b>${won(monthly)}</b>을 받습니다. 수익률이 2%p 낮으면 월 ${won(sc[0].m)} 수준입니다.`);
   if(state.plan==='db'&&age<50&&state.risk!=='safe')talk.push('회사 퇴직연금이 DB형이시면, 임금 인상 속도와 기대 수익률을 비교해 DC 전환도 함께 검토해 보시죠.');
   if(state.plan==='dc')talk.push('DC 적립금도 지금 어떤 상품에 들어 있는지 함께 보시죠. 원리금보장에만 있으면 TDF 등으로 일부 옮기는 방안을 검토할 수 있습니다.');
@@ -439,16 +506,19 @@ function run(){
   document.querySelectorAll('#risk button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===state.risk)));
   document.querySelectorAll('#budgetChips .chip').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.v===budget)));
 
-  last={PN,age,income,budget,retire,years,rate,refund,pss,irp,pssExtra,toISA,ents,r,P:main.P,monthly,adv,talk,planName,riskName,sc};
-  try{localStorage.setItem('pension-desk-simple',JSON.stringify({age,income,budget,retire,have,plan:state.plan,risk:state.risk}));}catch(e){}
+  last={PN,pfName:pfSel?pfSel.name:null,age,income,budget,retire,years,rate,refund,pss,irp,pssExtra,toISA,ents,r,P:main.P,monthly,adv,talk,planName,riskName,sc};
+  try{localStorage.setItem('pension-desk-simple',JSON.stringify({age,income,budget,retire,have,plan:state.plan,risk:state.risk,pf:state.pf}));}catch(e){}
 }
 
 ['age','income','budget','retire','have'].forEach(id=>document.getElementById(id).addEventListener('input',run));
 $('#plan').addEventListener('click',e=>{const b=e.target.closest('button');if(b){state.plan=b.dataset.v;run();}});
-$('#risk').addEventListener('click',e=>{const b=e.target.closest('button');if(b){state.risk=b.dataset.v;run();}});
+$('#risk').addEventListener('click',e=>{const b=e.target.closest('button');if(b){state.risk=b.dataset.v;state.pf=null;state.view=state.risk;run();}});
+$('#pfTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){state.view=b.dataset.v;run();}});
+$('#pfGrid').addEventListener('click',e=>{const b=e.target.closest('[data-pf]');if(!b)return;const p=PORTFOLIOS.find(x=>x.id===b.dataset.pf);state.risk=p.risk;state.view=p.risk;state.pf=p.base?null:p.id;run();toast(p.name+' 포트폴리오로 계산했습니다');});
+$('#mixLead').addEventListener('click',e=>{if(e.target.id==='pfReset'){state.pf=null;run();}});
 $('#budgetChips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b){document.getElementById('budget').value=b.dataset.v;run();}});
 $('#persona').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const p=PERSONAS[+b.dataset.p];
-  ['age','income','budget','retire','have'].forEach(k=>document.getElementById(k).value=p[k]);state.plan=p.plan;state.risk=p.risk;run();});
+  ['age','income','budget','retire','have'].forEach(k=>document.getElementById(k).value=p[k]);state.plan=p.plan;state.risk=p.risk;state.pf=null;state.view=p.risk;run();});
 
 function toast(m){const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2200);}
 function summaryText(){
@@ -457,7 +527,7 @@ function summaryText(){
     `고객: ${s.age}세 · 월 소득 ${s.income}만원 · ${s.planName} · ${s.riskName}`,'',
     `■ 납입: 월 ${won(s.budget)} → 연금저축 월 ${won(s.pss/12)}${s.irp?` + IRP 월 ${won(s.irp/12)}`:''}${s.pssExtra?` + 연금저축 추가 월 ${won(s.pssExtra/12)}`:''}${s.toISA?` + ISA 월 ${won(s.toISA/12)}`:''}`,
     `■ 올해 예상 환급: ${won(s.refund)} (공제율 ${pct(s.rate)})`,
-    `■ 운용 비중: ${s.ents.map(([k,w])=>ASSETS[k].name+' '+w+'%').join(', ')} (예상 연 ${pct(s.r)}, 가정)`,
+    `■ 운용 비중${s.pfName?' ('+s.pfName+')':''}: ${s.ents.map(([k,w])=>ASSETS[k].name+' '+w+'%').join(', ')} (예상 연 ${pct(s.r)}, 가정)`,
     `■ ${s.retire}세 예상 적립금 ${wonRough(s.P)}, ${s.PN}년 수령 시 월 ${won(s.monthly)} (보수적 ${won(s.sc[0].m)} ~ 낙관적 ${won(s.sc[2].m)})`,
     `■ 일반계좌 대비 연금계좌 이점: ${won(s.adv)}`,'',
     '[상담 멘트]',...s.talk.map((t,i)=>`${i+1}. ${strip(t)}`),'',
@@ -470,7 +540,7 @@ function copy(){
 }
 $('#copyBtn').addEventListener('click',copy);$('#copyBtn2').addEventListener('click',copy);
 
-try{const s=JSON.parse(localStorage.getItem('pension-desk-simple')||'null');if(s){['age','income','budget','retire','have'].forEach(k=>{if(s[k]!=null)document.getElementById(k).value=s[k];});if(s.plan)state.plan=s.plan;if(s.risk)state.risk=s.risk;}}catch(e){}
+try{const s=JSON.parse(localStorage.getItem('pension-desk-simple')||'null');if(s){['age','income','budget','retire','have'].forEach(k=>{if(s[k]!=null)document.getElementById(k).value=s[k];});if(s.plan)state.plan=s.plan;if(s.risk){state.risk=s.risk;state.view=s.risk;}if(s.pf&&PORTFOLIOS.some(x=>x.id===s.pf))state.pf=s.pf;}}catch(e){}
 run();
 })();
 </script>
