@@ -208,17 +208,15 @@ footer p{margin:4px 0;max-width:100ch}
 .results.anim .diff{animation:pop .7s cubic-bezier(.3,1.6,.5,1) .45s both}
 .toast{animation:toastIn .35s cubic-bezier(.3,1.4,.5,1)}
 @keyframes toastIn{from{opacity:0;transform:translate(-50%,16px) scale(.96)}}
-.confetti{position:fixed;width:8px;height:12px;border-radius:2px;pointer-events:none;z-index:60}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 [hidden]{display:none!important}
 /* 나만의 포트폴리오 */
-.pk{border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:14px;background:var(--surface-2)}
-.pk-q{position:relative;margin-bottom:10px}
-.pk-q input{width:100%;font:inherit;font-size:14px;color:var(--ink);background:var(--surface);border:1px solid var(--line-2);border-radius:10px;padding:10px 12px}
-.pk-q input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
-.pk .chips{margin-bottom:10px}
-.pk-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px;max-height:292px;overflow:auto;padding:2px}
+.pv-tabs{max-width:420px;margin:8px 0 16px}
+.pk-bar{display:grid;grid-template-columns:minmax(0,1fr) 140px;gap:8px;margin-bottom:8px}
+.pk-bar input,.pk-bar select{width:100%;min-width:0;font:inherit;font-size:14px;color:var(--ink);background:var(--surface);border:1px solid var(--line-2);border-radius:10px;padding:9px 12px}
+.pk-bar input:focus,.pk-bar select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.pk-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:6px;max-height:212px;overflow:auto;padding:2px;margin-bottom:14px;border-bottom:1px solid var(--line);padding-bottom:12px}
 .pk-it{display:grid;grid-template-columns:10px minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:9px 10px;cursor:pointer;font:inherit;color:var(--ink);min-width:0}
 .pk-it:hover{border-color:var(--accent)}
 .pk-it i{width:10px;height:10px;border-radius:3px}
@@ -228,7 +226,7 @@ footer p{margin:4px 0;max-width:100ch}
 .pk-it[disabled]{cursor:default;opacity:.55}
 .pk-it[disabled] .pl{color:var(--good)}
 .pk-none{grid-column:1/-1;text-align:center;font-size:13px;color:var(--ink-3);padding:14px}
-.pk-src{margin:8px 2px 0;font-size:11.5px;color:var(--ink-3)}
+.pk-src{margin:12px 0 0;font-size:11.5px;color:var(--ink-3)}
 .pill.chk{background:var(--warn-soft);color:var(--warn)}
 .pill.safe{background:var(--good-soft);color:var(--good)}
 .pill.risk{background:var(--info-soft);color:var(--info)}
@@ -257,10 +255,10 @@ footer p{margin:4px 0;max-width:100ch}
 .cb-sum .notes li{font-size:12.5px}
 .cb-act{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;align-items:center}
 .cb-act .sp{flex:1}
-.pf-f .bt{display:flex;gap:6px}
 @media (max-width:560px){
   .cb-row{grid-template-columns:12px minmax(0,1fr) 80px 34px}
-  .pk-list{grid-template-columns:minmax(0,1fr);max-height:320px}
+  .pk-list{grid-template-columns:minmax(0,1fr);max-height:240px}
+  .pk-bar{grid-template-columns:minmax(0,1fr) 112px}
   .cb-sum .pf-m{grid-template-columns:repeat(2,minmax(0,1fr))!important;row-gap:10px}
   .cb-act .sp{display:none}.cb-act .btn{flex:1 1 auto;justify-content:center}
 }
@@ -373,42 +371,45 @@ footer p{margin:4px 0;max-width:100ch}
         <div class="items" id="splitItems"></div>
       </section>
 
-      <section class="card">
+      <section class="card" id="pfCard">
         <div class="rec-h"><span class="step">추천 2</span><h3>이렇게 굴리세요</h3></div>
-        <p class="lead" id="mixLead"></p>
-        <div class="stackbar" id="mixBar"></div>
-        <div class="items" id="mixItems"></div>
-      </section>
-
-      <section class="card">
-        <div class="rec-h"><span class="step">예시</span><h3>성향별 예시 포트폴리오</h3></div>
-        <p class="lead" style="font-size:12.5px">고객과 함께 비교해 보며 고르세요. 카드의 월 연금은 지금 입력한 고객 조건과 같은 수령 기간 기준이며, 고르면 위의 모든 계산에 적용됩니다.</p>
-        <div class="seg pf-tabs" id="pfTabs" role="group" aria-label="예시 포트폴리오 성향">
-          <button type="button" data-v="safe" aria-pressed="false">안정형</button>
-          <button type="button" data-v="mid" aria-pressed="true">중립형</button>
-          <button type="button" data-v="aggr" aria-pressed="false">공격형</button>
+        <div class="seg pv-tabs" id="pvTabs" role="group" aria-label="운용 비중 보기">
+          <button type="button" data-v="rec" aria-pressed="true">현재 비중</button>
+          <button type="button" data-v="ex" aria-pressed="false">예시 9종</button>
+          <button type="button" data-v="diy" aria-pressed="false">직접 고르기</button>
         </div>
-        <div class="pf-grid" id="pfGrid"></div>
-      </section>
 
-      <section class="card" id="cbCard">
-        <div class="rec-h"><span class="step">직접</span><h3>나만의 포트폴리오 만들기</h3></div>
-        <p class="lead" style="font-size:12.5px">ETF·TDF·펀드를 골라 담고 비중을 움직이면 위의 환급액·적립금·월 연금이 <b>바로</b> 바뀝니다. 예시 카드의 <b>+ 담기</b>로 예시끼리 섞을 수도 있습니다.</p>
-        <div class="pk">
-          <div class="pk-q"><input id="pkQ" type="search" placeholder="상품명·종목코드 검색 (예: 나스닥, 360750, TDF)" aria-label="상품 검색" autocomplete="off"></div>
-          <div class="chips" id="pkCat" role="group" aria-label="상품 유형"></div>
+        <div id="pvRec">
+          <p class="lead" id="mixLead"></p>
+          <div class="stackbar" id="mixBar"></div>
+          <div class="items" id="mixItems"></div>
+        </div>
+
+        <div id="pvEx" hidden>
+          <p class="hint" style="margin-bottom:10px">고르면 모든 계산에 바로 적용됩니다. 월 연금은 지금 고객 조건 기준입니다.</p>
+          <div class="seg pf-tabs" id="pfTabs" role="group" aria-label="예시 포트폴리오 성향">
+            <button type="button" data-v="safe" aria-pressed="false">안정형</button>
+            <button type="button" data-v="mid" aria-pressed="true">중립형</button>
+            <button type="button" data-v="aggr" aria-pressed="false">공격형</button>
+          </div>
+          <div class="pf-grid" id="pfGrid"></div>
+        </div>
+
+        <div id="pvDiy" hidden>
+          <p class="hint" style="margin-bottom:10px">상품을 담고 비중을 움직이면 결과가 바로 바뀝니다.</p>
+          <div class="pk-bar">
+            <input id="pkQ" type="search" placeholder="상품명·종목코드 검색" aria-label="상품 검색" autocomplete="off">
+            <select id="pkCat" aria-label="상품 유형"></select>
+          </div>
           <div class="pk-list" id="pkList"></div>
-          <p class="pk-src"><span class="pill safe">안전</span> 퇴직연금 100% 편입 · <span class="pill risk">위험</span> 70% 한도 · <span class="pill chk">확인 필요</span> 편입 한도를 확인하지 못해 위험자산으로 계산(확인 후 체크하면 안전자산으로 계산). 종목코드는 2026년 12월 웹 검색으로 교차 확인했고, 보수·편입 한도는 판매사 상품 목록에서 최종 확인하세요.</p>
-        </div>
-        <div class="cb-rows" id="cbRows"></div>
-        <div class="cb-sum" id="cbSum" hidden></div>
-        <div class="cb-act">
-          <button type="button" class="btn" id="cbLoad">지금 추천 불러오기</button>
-          <button type="button" class="btn" id="cbEven">균등 분배</button>
-          <button type="button" class="btn" id="cbFit">100%로 맞추기</button>
-          <button type="button" class="btn" id="cbClear">비우기</button>
-          <span class="sp"></span>
-          <span class="pill sel" id="cbLive" hidden>위 결과에 실시간 반영 중</span>
+          <div class="cb-rows" id="cbRows"></div>
+          <div class="cb-sum" id="cbSum" hidden></div>
+          <div class="cb-act">
+            <button type="button" class="btn" id="cbEven">균등 분배</button>
+            <button type="button" class="btn" id="cbFit">100%로 맞추기</button>
+            <button type="button" class="btn" id="cbClear">비우기</button>
+          </div>
+          <p class="pk-src">안전: 퇴직연금 100% · 위험: 70% 한도 · 확인 필요: 한도 미확인이라 위험자산으로 계산. 수익률은 상품 실적이 아닌 유형별 가정치이며, 편입 한도는 판매사 목록에서 최종 확인하세요.</p>
         </div>
       </section>
 
@@ -485,7 +486,7 @@ function won(v){if(!isFinite(v))return '-';const s=v<0?'−':'';let t=Math.round
 function wonRough(v){const t=Math.abs(v);if(t>=10000)return (v/10000).toFixed(t>=100000?0:1).replace(/\.0$/,'')+'억원';return Math.round(v).toLocaleString('ko-KR')+'만원';}
 const pct=(v,d=1)=>(v*100).toFixed(d).replace(/\.0$/,'')+'%';
 
-const state={plan:'dc',risk:'mid',pf:null,view:'mid',custom:[]};
+const state={plan:'dc',risk:'mid',pf:null,view:'mid',custom:[],pv:'rec'};
 const PERSONAS=[
   {age:28,income:300,plan:'dc',budget:30,risk:'aggr',retire:60,have:0},
   {age:35,income:450,plan:'irp',budget:50,risk:'mid',retire:60,have:500},
@@ -584,20 +585,7 @@ function countUp(){
 let fx=true,fxFirst=true;
 function replay(el,cls){if(reduceMotion)return;el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls);}
 function syncSegs(){document.querySelectorAll('.seg').forEach(sg=>{const bs=[...sg.querySelectorAll('button')];sg.style.setProperty('--n',bs.length);sg.style.setProperty('--i',Math.max(0,bs.findIndex(b=>b.getAttribute('aria-pressed')==='true')));});}
-function burst(){
-  if(reduceMotion)return;
-  const h=document.getElementById('headline').getBoundingClientRect();
-  const ox=h.left+h.width*0.5,oy=h.top+Math.min(h.height,60);
-  const cols=['var(--c1)','var(--c2)','var(--c3)','var(--c4)'];
-  for(let i=0;i<36;i++){
-    const c=document.createElement('span');c.className='confetti';
-    c.style.left=ox+'px';c.style.top=oy+'px';c.style.background=cols[i%4];
-    document.body.appendChild(c);
-    const a=Math.random()*Math.PI*2,sp=90+Math.random()*190,dx=Math.cos(a)*sp,dy=Math.sin(a)*sp*0.7-80,rot=(Math.random()-.5)*720;
-    const an=c.animate([{transform:'translate(0,0) rotate(0)',opacity:1},{transform:`translate(${dx}px,${dy}px) rotate(${rot/2}deg)`,opacity:1,offset:.55},{transform:`translate(${dx*1.15}px,${dy+160}px) rotate(${rot}deg)`,opacity:0}],{duration:1100+Math.random()*500,easing:'cubic-bezier(.2,.7,.3,1)'});
-    an.onfinish=()=>c.remove();
-  }
-}
+function burst(){}
 document.addEventListener('pointerdown',e=>{
   const t=e.target.closest('.btn,.chip,.persona button');if(!t||reduceMotion)return;
   const r=t.getBoundingClientRect(),d=Math.max(r.width,r.height)*2.2,sp=document.createElement('span');
@@ -664,7 +652,7 @@ function run(){
   const ents=Object.entries(mix).filter(([,w])=>w>0);
   const lines=isCustom?cLines:ents.map(([k,w])=>({k,name:'',w,risk:ASSETS[k].risk}));
   $('#mixLead').innerHTML=pfSel
-    ?`${isCustom?'직접 만든 <b>나만의 포트폴리오</b>를':`예시 포트폴리오 <b>${pfSel.name}</b>을`} 적용했습니다. 위험자산 ${riskW}%${riskW>70?'로 IRP·DC 한도(70%)를 넘으므로 <b>연금저축에서만</b> 운용하세요. 예상':'로 IRP·DC 한도(70%) 안이며, 예상'} 수익률은 연 ${pct(r)}입니다(가정).<button type="button" class="reset" id="pfReset">기본 추천으로 되돌리기</button>`
+    ?`${isCustom?'<b>직접 고른 상품</b>을':`예시 포트폴리오 <b>${pfSel.name}</b>을`} 적용했습니다. 위험자산 ${riskW}%${riskW>70?'로 IRP·DC 한도(70%)를 넘으므로 <b>연금저축에서만</b> 운용하세요. 예상':'로 IRP·DC 한도(70%) 안이며, 예상'} 수익률은 연 ${pct(r)}입니다(가정).<button type="button" class="reset" id="pfReset">기본 추천으로 되돌리기</button>`
     :`${riskName}${age>=50?'이고 50대 이상이라 주식 비중을 조금 낮춘':' 기준'} 비중입니다. 위험자산 ${riskW}%로 IRP·DC 한도(70%) 안이며, 예상 수익률은 연 ${pct(r)}입니다(가정). 아래 예시 포트폴리오로 바꿔 볼 수 있습니다.`;
   $('#mixBar').innerHTML=lines.map(l=>`<div style="flex:${l.w};background:${ASSETS[l.k].color}">${l.w>=12?l.w+'%':''}</div>`).join('');
   $('#mixItems').innerHTML=lines.map(l=>`<div class="item"><span class="sw" style="background:${ASSETS[l.k].color}"></span><div><div class="t">${esc(lineName(l))}<span class="tag">${riskW>70?'연금저축에 담기':whereOf(l)}</span></div><div class="s">${l.name?[l.code,l.mgr,ASSETS[l.k].name].filter(Boolean).join(' · ')+' · 수익률은 유형별 가정치':ASSETS[l.k].ex}</div></div><div class="amt">${l.w}%<small>${budget>0?'월 '+won(budget*l.w/100):''}</small></div></div>`).join('');
@@ -683,7 +671,7 @@ function run(){
       <div class="stackbar sm">${e.map(([k,w])=>`<div style="flex:${w};background:${ASSETS[k].color}"></div>`).join('')}</div>
       <ul class="pf-list">${e.map(([k,w])=>`<li><span class="sw-i" style="background:${ASSETS[k].color}"></span>${ASSETS[k].name}<b>${w}%</b></li>`).join('')}</ul>
       <dl class="pf-m"><div><dt>예상 수익률</dt><dd>연 ${pct(st.r)}</dd></div><div><dt>위험자산</dt><dd>${st.rw}%</dd></div><div><dt>예상 월 연금</dt><dd>${budget>0||have>0?C('pf-'+p.id,mon):'-'}</dd></div></dl>
-      <div class="pf-f">${st.rw<=70?'<span class="pill ok">IRP·DC·연금저축</span>':'<span class="pill warn">연금저축 전용</span>'}<span class="bt"><button type="button" class="btn" data-add="${p.id}" aria-label="${p.name} 나만의 포트폴리오에 담기">+ 담기</button><button type="button" class="btn" data-pf="${p.id}">${on?'적용 중':'이걸로 계산'}</button></span></div>
+      <div class="pf-f">${st.rw<=70?'<span class="pill ok">IRP·DC·연금저축</span>':'<span class="pill warn">연금저축 전용</span>'}<button type="button" class="btn" data-pf="${p.id}">${on?'적용 중':'이걸로 계산'}</button></div>
     </article>`;
   }).join('');
 
@@ -764,50 +752,49 @@ $('#persona').addEventListener('click',e=>{const b=e.target.closest('button');if
   ['age','income','budget','retire','have'].forEach(k=>document.getElementById(k).value=p[k]);state.plan=p.plan;state.risk=p.risk;state.pf=null;state.view=p.risk;fx=true;run();burst();});
 
 /* ---------- 나만의 포트폴리오 ---------- */
-let cbN=0,pkCat='all';
+let pkCat='all';
 const cbSave=()=>{try{const o=JSON.parse(localStorage.getItem('pension-desk-simple')||'{}');o.custom=state.custom;o.pf=state.pf;localStorage.setItem('pension-desk-simple',JSON.stringify(o));}catch(e){}};
 const riskPill=pd=>pd.chk?'<span class="pill chk">확인 필요</span>':ASSETS[pd.k].risk?'<span class="pill risk">위험</span>':'<span class="pill safe">안전</span>';
-$('#pkCat').innerHTML=PK_CATS.map(([k,n])=>`<button type="button" class="chip" data-c="${k}" aria-pressed="${k==='all'}">${n}</button>`).join('');
+$('#pkCat').innerHTML=PK_CATS.map(([k,n])=>`<option value="${k}">${k==='all'?'전체 유형':n}</option>`).join('');
+function showPv(v){state.pv=v;document.querySelectorAll('#pvTabs button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===v)));
+  $('#pvRec').hidden=v!=='rec';$('#pvEx').hidden=v!=='ex';$('#pvDiy').hidden=v!=='diy';syncSegs();}
+$('#pvTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)showPv(b.dataset.v);});
 function renderPicker(){
   const q=$('#pkQ').value.trim().toLowerCase().replace(/\s+/g,'');
   const have=new Set(state.custom.map(x=>x.pid).filter(Boolean));
   const list=PRODUCTS.filter(pd=>(pkCat==='all'||pd.k===pkCat)&&(!q||(pd.name+pd.code+pd.mgr+ASSETS[pd.k].name).toLowerCase().replace(/\s+/g,'').includes(q)));
   $('#pkList').innerHTML=list.length?list.map(pd=>{const on=have.has(pd.id);return `<button type="button" class="pk-it" data-pid="${pd.id}"${on?' disabled':''}>
     <i style="background:${ASSETS[pd.k].color}"></i>
-    <span class="n">${esc(pd.name)}<small>${[pd.code,pd.mgr,ASSETS[pd.k].name].filter(Boolean).join(' · ')} ${riskPill(pd)}</small></span>
+    <span class="n">${esc(pd.name)}<small>${[pd.code,pd.mgr].filter(Boolean).join(' · ')} ${riskPill(pd)}</small></span>
     <span class="pl">${on?'✓ 담김':'+ 담기'}</span></button>`;}).join(''):'<div class="pk-none">찾는 상품이 없습니다. 다른 이름이나 코드로 검색해 보세요.</div>';
 }
 function renderCbRows(){
   const el=$('#cbRows');
-  if(!state.custom.length){el.innerHTML='<div class="cb-empty">위 목록에서 상품을 고르거나, 예시 카드의 <b>+ 담기</b>를 누르세요.</div>';renderPicker();return;}
+  if(!state.custom.length){el.innerHTML='<div class="cb-empty">위 목록에서 상품을 골라 담으세요.</div>';renderPicker();return;}
   el.innerHTML=state.custom.map((x,i)=>{const pd=x.pid&&PROD[x.pid];return `<div class="cb-row" data-i="${i}">
     <span class="sw" style="background:${ASSETS[x.k].color}"></span>
-    ${pd?`<div class="nm">${esc(pd.name)}<small>${[pd.code,pd.mgr,ASSETS[pd.k].name].filter(Boolean).join(' · ')} ${riskPill(pd)}</small></div>`
+    ${pd?`<div class="nm">${esc(pd.name)}<small>${[pd.code,pd.mgr].filter(Boolean).join(' · ')} ${riskPill(pd)}</small></div>`
       :`<select class="cb-type" aria-label="${i+1}번 상품 유형">${Object.entries(ASSETS).map(([k,a])=>`<option value="${k}"${k===x.k?' selected':''}>${a.name}</option>`).join('')}</select>`}
     <div class="cb-w"><input class="cb-wn" type="number" inputmode="numeric" min="0" max="100" step="5" aria-label="${i+1}번 비중" value="${x.w}"><span>%</span></div>
     <button type="button" class="cb-del" aria-label="${i+1}번 상품 빼기">×</button>
     <input class="cb-wr" type="range" min="0" max="100" step="5" aria-label="${i+1}번 비중 조절" value="${x.w}">
-    ${pd&&pd.chk?`<label class="cb-ok"><input type="checkbox" class="cb-okc"${x.ok?' checked':''}> 판매사 목록에서 퇴직연금 100% 편입 가능을 확인함 (안전자산으로 계산)</label>`:''}
+    ${pd&&pd.chk?`<label class="cb-ok"><input type="checkbox" class="cb-okc"${x.ok?' checked':''}> 100% 편입 가능 확인함</label>`:''}
   </div>`;}).join('');
   renderPicker();
 }
 function renderCbSum(){
   const box=$('#cbSum'),tot=cbTotal(),ls=customLines(),live=state.pf==='custom';
-  $('#cbLive').hidden=!live;
   if(!state.custom.length||!last){box.hidden=true;return;}
   box.hidden=false;
   const st=linesStats(ls),s=last,m=linesToMix(ls);
   const ok=tot===100,notes=[];
-  if(!ok&&tot>0)notes.push({t:'info',m:`합계가 ${tot}%입니다. 계산은 지금 비율대로 100%에 맞춰 반영합니다.`});
-  if(st.rw>70)notes.push({t:'warn',m:`위험자산이 ${st.rw}%로 IRP·DC 한도(70%)를 넘습니다. 이 구성은 <b>연금저축에서만</b> 운용할 수 있습니다. 안전자산을 ${st.rw-70}%p 이상 늘리면 IRP·DC에도 담을 수 있습니다.`});
-  if(st.rw>70&&m.dep)notes.push({t:'warn',m:'원리금보장 상품은 연금저축에 담을 수 없습니다.'});
-  if(ls.some(l=>l.pid&&PROD[l.pid].chk&&l.risk))notes.push({t:'info',m:'<b>확인 필요</b> 상품은 편입 한도를 확인하기 전까지 위험자산으로 계산합니다.'});
-  notes.push({t:'info',m:'수익률은 상품별 실제 성과가 아니라 <b>유형별 가정치</b>입니다 (해외주식 7%, 국내주식 6%, 배당 5.5%, 채권혼합·TDF 5%, 금 4%, 채권·원리금보장 3%).'});
+  if(st.rw>70)notes.push({t:'warn',m:`위험자산 ${st.rw}%: IRP·DC 한도(70%) 초과. 안전자산을 ${st.rw-70}%p 늘리거나 연금저축에서 운용하세요.`});
+  if(st.rw>70&&m.dep)notes.push({t:'warn',m:'원리금보장은 연금저축에 담을 수 없습니다.'});
   const ic={good:'✓',warn:'!',info:'i'};
-  box.innerHTML=`<div class="cb-total"><span>합계 <b style="color:${ok?'var(--good)':'var(--warn)'}">${tot}%</b>${ok?'':tot<100?` · ${100-tot}% 남음`:` · ${tot-100}% 초과`}</span></div>
+  box.innerHTML=`<div class="cb-total"><span>합계 <b style="color:${ok?'var(--good)':'var(--warn)'}">${tot}%</b>${ok?'':` · ${tot<100?(100-tot)+'% 남음':(tot-100)+'% 초과'} (비율대로 맞춰 계산)`}</span></div>
     ${ls.length?`<div class="stackbar sm">${ls.map(l=>`<div style="flex:${l.w};background:${ASSETS[l.k].color}"></div>`).join('')}</div>`:''}
     <dl class="pf-m" style="grid-template-columns:repeat(4,minmax(0,1fr))"><div><dt>예상 수익률</dt><dd>${ls.length?'연 '+pct(st.r):'-'}</dd></div><div><dt>위험자산</dt><dd style="color:${st.rw>70?'var(--warn)':'inherit'}">${ls.length?st.rw+'%':'-'}</dd></div><div><dt>${s.retire}세 적립금</dt><dd>${live?wonRough(s.P):'-'}</dd></div><div><dt>월 연금(세후)</dt><dd>${live?won(s.monthly):'-'}</dd></div></dl>
-    <ul class="notes">${notes.map(n=>`<li class="${n.t}"><i>${ic[n.t]}</i><span>${n.m}</span></li>`).join('')}</ul>`;
+    ${notes.length?`<ul class="notes">${notes.map(n=>`<li class="${n.t}"><i>${ic[n.t]}</i><span>${n.m}</span></li>`).join('')}</ul>`:''}`;
 }
 function cbChanged(structural){
   if(structural)renderCbRows();
@@ -815,12 +802,7 @@ function cbChanged(structural){
   if(has)state.pf='custom';else if(state.pf==='custom')state.pf=null;
   run();
 }
-function cbPush(k,w){
-  const hit=state.custom.find(x=>x.k===k&&!x.pid);
-  if(hit)hit.w=(+hit.w||0)+w;else if(state.custom.length<12)state.custom.push({k,w});else return false;
-  return true;
-}
-$('#pkCat').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;pkCat=b.dataset.c;document.querySelectorAll('#pkCat .chip').forEach(c=>c.setAttribute('aria-pressed',String(c===b)));renderPicker();});
+$('#pkCat').addEventListener('change',e=>{pkCat=e.target.value;renderPicker();});
 $('#pkQ').addEventListener('input',renderPicker);
 $('#pkList').addEventListener('click',e=>{const b=e.target.closest('[data-pid]');if(!b||b.disabled)return;
   if(state.custom.length>=12){toast('상품은 12개까지 담을 수 있습니다');return;}
@@ -842,20 +824,8 @@ $('#cbRows').addEventListener('change',e=>{
 $('#cbRows').addEventListener('click',e=>{const b=e.target.closest('.cb-del');if(!b)return;state.custom.splice(+b.closest('.cb-row').dataset.i,1);cbChanged(true);});
 $('#cbEven').addEventListener('click',()=>{const n=state.custom.length;if(!n)return;const ws=normW(state.custom.map(()=>1));state.custom.forEach((x,i)=>x.w=ws[i]);cbChanged(true);});
 $('#cbFit').addEventListener('click',()=>{if(!cbTotal()){toast('비중을 먼저 입력하세요');return;}const ws=normW(state.custom.map(x=>+x.w||0));state.custom.forEach((x,i)=>x.w=ws[i]);cbChanged(true);});
-$('#cbClear').addEventListener('click',()=>{if(!state.custom.length)return;state.custom=[];cbN=0;fx=true;cbChanged(true);toast('담은 상품을 비웠습니다. 기본 추천으로 돌아갑니다');});
-$('#cbLoad').addEventListener('click',()=>{if(!last)return;state.custom=last.lines.map(l=>l.pid?{pid:l.pid,k:l.k,w:l.w,ok:!l.risk&&PROD[l.pid].chk}:{k:l.k,w:l.w});cbN=0;cbChanged(true);toast('지금 추천 비중을 불러왔습니다. 상품을 바꿔 담아 보세요');});
-$('#pfGrid').addEventListener('click',e=>{const b=e.target.closest('[data-add]');if(!b||!last)return;e.stopPropagation();
-  const p=PORTFOLIOS.find(x=>x.id===b.dataset.add);
-  if(!state.custom.length)cbN=0;
-  const n=state.custom.length?Math.max(1,cbN):0;
-  const tot=cbTotal()||1;
-  state.custom.forEach(x=>x.w=(+x.w||0)/tot*100*n/(n+1));
-  let ok=true;
-  Object.entries(pfMix(p,last.age)).filter(([,w])=>w>0).forEach(([k,w])=>{if(!cbPush(k,w/(n+1)))ok=false;});
-  const ws=normW(state.custom.map(x=>+x.w||0));state.custom.forEach((x,i)=>x.w=ws[i]);
-  cbN=n+1;fx=true;cbChanged(true);
-  toast(!ok?'상품은 12개까지 담을 수 있습니다':n?`${p.name}을 담았습니다 · ${n+1}개를 같은 비율로 섞었습니다`:`${p.name}을 나만의 포트폴리오에 담았습니다`);
-},true);
+$('#cbClear').addEventListener('click',()=>{if(!state.custom.length)return;state.custom=[];fx=true;cbChanged(true);toast('담은 상품을 비웠습니다. 기본 추천으로 돌아갑니다');});
+
 
 function toast(m){document.querySelectorAll('.toast').forEach(x=>x.remove());const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2200);}
 function summaryText(){
