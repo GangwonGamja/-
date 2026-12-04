@@ -272,11 +272,10 @@ footer p{margin:4px 0;max-width:100ch}
         <div class="inp"><input id="income" type="number" inputmode="numeric" min="0" step="10" value="450"><span class="unit">만원</span></div>
       </div>
       <div class="q">
-        <span class="lbl">회사 퇴직연금</span>
-        <div class="seg" id="plan" role="group" aria-label="퇴직연금 유형">
-          <button type="button" data-v="db" aria-pressed="true">DB형</button>
-          <button type="button" data-v="dc" aria-pressed="false">DC형</button>
-          <button type="button" data-v="none" aria-pressed="false">모름·없음</button>
+        <span class="lbl">상담 계좌</span>
+        <div class="seg" id="plan" role="group" aria-label="상담 계좌">
+          <button type="button" data-v="dc" aria-pressed="true">DC형</button>
+          <button type="button" data-v="irp" aria-pressed="false">IRP</button>
         </div>
       </div>
       <div class="q">
@@ -413,11 +412,11 @@ function won(v){if(!isFinite(v))return '-';const s=v<0?'−':'';let t=Math.round
 function wonRough(v){const t=Math.abs(v);if(t>=10000)return (v/10000).toFixed(t>=100000?0:1).replace(/\.0$/,'')+'억원';return Math.round(v).toLocaleString('ko-KR')+'만원';}
 const pct=(v,d=1)=>(v*100).toFixed(d).replace(/\.0$/,'')+'%';
 
-const state={plan:'db',risk:'mid',pf:null,view:'mid'};
+const state={plan:'dc',risk:'mid',pf:null,view:'mid'};
 const PERSONAS=[
   {age:28,income:300,plan:'dc',budget:30,risk:'aggr',retire:60,have:0},
-  {age:35,income:450,plan:'db',budget:50,risk:'mid',retire:60,have:500},
-  {age:45,income:600,plan:'db',budget:75,risk:'mid',retire:60,have:3000},
+  {age:35,income:450,plan:'irp',budget:50,risk:'mid',retire:60,have:500},
+  {age:45,income:600,plan:'dc',budget:75,risk:'mid',retire:60,have:3000},
   {age:53,income:700,plan:'dc',budget:150,risk:'safe',retire:60,have:8000}
 ];
 
@@ -529,7 +528,7 @@ function run(){
   const adv=pc.out.net-g.net+refundTotal;
 
   const riskName={safe:'안정형',mid:'중립형',aggr:'공격형'}[state.risk];
-  const planName={db:'DB형',dc:'DC형',none:'퇴직연금 미확인'}[state.plan];
+  const planName={dc:'DC형',irp:'IRP'}[state.plan];
   $('#who').textContent=`${age}세 · 월 소득 ${income.toLocaleString('ko-KR')}만원 · ${planName} · ${riskName}`;
   $('#headline').innerHTML=budget>0
     ?`매달 <em>${C('h-b',budget)}</em>을 연금계좌에 넣으면 올해 <em>${C('h-r',refund)}</em>을 돌려받고, ${retire}세부터 매달 약 <em>${C('h-m',monthly)}</em>을 받습니다.`
@@ -582,20 +581,16 @@ function run(){
 
   // 추천 3
   const pn=[];
-  if(state.plan==='db'){
-    $('#planTitle').textContent='DB형이라면';
-    if(age>=50)pn.push({t:'good',m:'퇴직 직전 임금으로 퇴직금이 정해지므로 <b>DB 유지</b>가 일반적으로 유리합니다.'});
-    else if(state.risk==='safe')pn.push({t:'good',m:'안정 성향이라면 <b>DB 유지</b>가 맞습니다. 임금이 오르는 만큼 퇴직금도 늘어납니다.'});
-    else pn.push({t:'info',m:'투자 수익률이 임금상승률보다 꾸준히 높을 것으로 본다면 <b>DC 전환</b>을 검토할 수 있습니다. DC로 바꾸면 되돌리기 어렵습니다.'});
-    pn.push({t:'warn',m:'회사에 <b>임금피크제</b>가 있으면 시행 전에 DC 전환을 꼭 검토하세요. 깎인 임금으로 퇴직금이 계산됩니다.'});
-  }else if(state.plan==='dc'){
+  if(state.plan==='dc'){
     $('#planTitle').textContent='DC형이라면';
     pn.push({t:'warn',m:'DC 적립금을 <b>원리금보장 상품에만</b> 두면 물가를 따라가기 어렵습니다. 운용 내역을 함께 점검하세요.'});
     pn.push({t:'info',m:'DC 적립금에도 추천 2의 비중을 적용할 수 있습니다. 위험자산은 70%까지, <b>TDF</b>는 100%까지 담을 수 있습니다.'});
     pn.push({t:'info',m:'DC 계좌에 본인이 추가로 넣어도 IRP와 똑같이 세액공제를 받습니다.'});
   }else{
-    $('#planTitle').textContent='퇴직연금 확인';
-    pn.push({t:'info',m:'회사 인사팀이나 퇴직연금 사업자 앱에서 <b>DB형인지 DC형인지</b> 먼저 확인하세요.'});
+    $('#planTitle').textContent='IRP라면';
+    pn.push({t:'info',m:'IRP는 연금저축과 합쳐 연 <b>900만원</b>까지 세액공제를 받습니다. 연금저축(600만원)을 먼저 채우고 나머지를 IRP에 넣으세요.'});
+    pn.push({t:'info',m:'IRP 적립금에도 추천 2의 비중을 적용할 수 있습니다. 위험자산은 70%까지, <b>TDF</b>는 100%까지 담을 수 있습니다.'});
+    pn.push({t:'warn',m:'IRP는 법에서 정한 사유가 아니면 <b>일부만 꺼낼 수 없습니다</b>. 급하게 쓸 돈은 연금저축이나 ISA에 두세요.'});
     pn.push({t:'info',m:'이직·퇴직하면 퇴직금은 <b>IRP</b>로 받습니다. 연금으로 나눠 받으면 퇴직소득세를 30~50% 덜 냅니다.'});
   }
   if(age>=50)pn.push({t:'info',m:'퇴직금은 일시금보다 IRP에서 <b>10년 이상 연금</b>으로 받는 편이 세금이 적습니다 (10년 이하 30%, 10년 초과 40%, 20년 초과 50% 감면).'});
@@ -623,7 +618,7 @@ function run(){
   if(budget>0)talk.push(A>600?'연금저축을 월 50만원까지 먼저 채우고 나머지는 IRP에 넣으시면, 공제는 최대로 받으면서 급할 때 꺼낼 수 있는 돈도 남겨 둘 수 있습니다.':'연금저축 하나로 시작하시면 공제를 받으면서도 필요할 때 인출할 수 있습니다.');
   talk.push(`${pfSel?pfSel.name+' 포트폴리오로':riskName+' 기준으로'} ${ents.map(([k,w])=>ASSETS[k].name+' '+w+'%').join(', ')}로 나눠 담는 것을 제안드립니다. ${riskW>70?'위험자산이 70%를 넘으므로 연금저축 계좌에서 운용합니다.':'주식형은 연금저축에, TDF·채권형은 IRP에 담으면 위험자산 한도 관리가 쉽습니다.'}`);
   if(budget>0)talk.push(`이대로 ${retire}세까지 ${years}년 모으시면 연 ${pct(r)} 가정에서 약 <b>${wonRough(main.P)}</b>이 되고, ${PN}년간 매달 약 <b>${won(monthly)}</b>을 받습니다. 수익률이 2%p 낮으면 월 ${won(sc[0].m)} 수준입니다.`);
-  if(state.plan==='db'&&age<50&&state.risk!=='safe')talk.push('회사 퇴직연금이 DB형이시면, 임금 인상 속도와 기대 수익률을 비교해 DC 전환도 함께 검토해 보시죠.');
+  if(state.plan==='irp')talk.push('IRP는 연금저축과 합쳐 연 900만원까지 공제되고, 이직하실 때 받는 퇴직금도 같은 IRP에서 함께 굴릴 수 있습니다.');
   if(state.plan==='dc')talk.push('DC 적립금도 지금 어떤 상품에 들어 있는지 함께 보시죠. 원리금보장에만 있으면 TDF 등으로 일부 옮기는 방안을 검토할 수 있습니다.');
   $('#talk').innerHTML=talk.map(t=>`<li>${t}</li>`).join('');
 
@@ -855,7 +850,7 @@ $('#sheetCopy').addEventListener('click',()=>{
 $('#recBox').addEventListener('click',()=>{if(!recNow)return;document.getElementById('budget').value=recNow.v;fx=true;run();burst();});
 
 
-try{const s=JSON.parse(localStorage.getItem('pension-desk-simple')||'null');if(s){['age','income','budget','retire','have'].forEach(k=>{if(s[k]!=null)document.getElementById(k).value=s[k];});if(s.plan)state.plan=s.plan;if(s.risk){state.risk=s.risk;state.view=s.risk;}if(s.pf&&PORTFOLIOS.some(x=>x.id===s.pf))state.pf=s.pf;}}catch(e){}
+try{const s=JSON.parse(localStorage.getItem('pension-desk-simple')||'null');if(s){['age','income','budget','retire','have'].forEach(k=>{if(s[k]!=null)document.getElementById(k).value=s[k];});if(s.plan==='dc'||s.plan==='irp')state.plan=s.plan;if(s.risk){state.risk=s.risk;state.view=s.risk;}if(s.pf&&PORTFOLIOS.some(x=>x.id===s.pf))state.pf=s.pf;}}catch(e){}
 run();
 })();
 </script>
