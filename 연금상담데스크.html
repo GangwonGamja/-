@@ -212,6 +212,36 @@ footer p{margin:4px 0;max-width:100ch}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 [hidden]{display:none!important}
+/* 나만의 포트폴리오 */
+.cb-add{margin:2px 0 14px}
+.cb-add .chip{display:inline-flex;align-items:center;gap:6px}
+.cb-add .chip i{width:9px;height:9px;border-radius:3px;display:inline-block}
+.cb-rows{display:grid;gap:8px}
+.cb-empty{border:1px dashed var(--line-2);border-radius:12px;padding:18px;text-align:center;font-size:13px;color:var(--ink-3)}
+.cb-row{display:grid;grid-template-columns:12px 150px minmax(0,1fr) 92px 34px;grid-template-areas:"sw ty nm wn dl" ". rg rg rg .";gap:6px 10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.cb-row .sw{grid-area:sw;width:12px;height:12px;border-radius:4px}
+.cb-row select,.cb-row .cb-name,.cb-row .cb-wn{font:inherit;font-size:13px;color:var(--ink);background:var(--surface);border:1px solid var(--line-2);border-radius:9px;padding:7px 9px;min-width:0;width:100%}
+.cb-row select:focus,.cb-row input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.cb-row select{grid-area:ty}
+.cb-row .cb-name{grid-area:nm}
+.cb-w{grid-area:wn;position:relative}
+.cb-w .cb-wn{padding-right:24px;text-align:right;font-family:var(--font-num);font-weight:600;font-variant-numeric:tabular-nums}
+.cb-w span{position:absolute;right:9px;top:50%;transform:translateY(-50%);font-size:12px;color:var(--ink-3);pointer-events:none}
+.cb-del{grid-area:dl;width:34px;height:34px;border:0;border-radius:9px;background:transparent;color:var(--ink-3);font-size:18px;cursor:pointer}
+.cb-del:hover{background:var(--surface-2);color:var(--ink)}
+.cb-wr{grid-area:rg;width:100%;accent-color:var(--accent);margin:0}
+.cb-sum{margin-top:14px;padding:14px;border-radius:12px;background:var(--surface-2);display:grid;gap:10px}
+.cb-total{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;flex-wrap:wrap}
+.cb-total b{font-family:var(--font-num);font-size:15px;font-variant-numeric:tabular-nums}
+.cb-sum .pf-m{border-top:1px solid var(--line-2)}
+.cb-sum .notes li{font-size:12.5px}
+.cb-act{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;align-items:center}
+.cb-act .sp{flex:1}
+.pf-f .bt{display:flex;gap:6px}
+@media (max-width:560px){
+  .cb-row{grid-template-columns:12px minmax(0,1fr) 84px 34px;grid-template-areas:"sw ty wn dl" ". nm nm nm" ". rg rg rg"}
+  .cb-act .sp{display:none}.cb-act .btn{flex:1 1 auto;justify-content:center}
+}
 /* ---------- 추천 납입액 ---------- */
 .recbox{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;text-align:left;border:1.5px dashed var(--accent);background:var(--accent-soft);border-radius:12px;padding:10px 12px;cursor:pointer;color:var(--ink)}
 .recbox .rb-l{display:grid;gap:1px;min-width:0}
@@ -339,6 +369,22 @@ footer p{margin:4px 0;max-width:100ch}
         <div class="pf-grid" id="pfGrid"></div>
       </section>
 
+      <section class="card" id="cbCard">
+        <div class="rec-h"><span class="step">직접</span><h3>나만의 포트폴리오 만들기</h3></div>
+        <p class="lead" style="font-size:12.5px">상품을 여러 개 골라 비중을 정하면 가상 포트폴리오가 만들어집니다. 위 예시 카드의 <b>+ 담기</b>를 여러 번 누르면 담은 예시들을 같은 비율로 섞어 줍니다.</p>
+        <div class="chips cb-add" id="cbAdd" role="group" aria-label="상품 유형 추가"></div>
+        <div class="cb-rows" id="cbRows"></div>
+        <div class="cb-sum" id="cbSum" hidden></div>
+        <div class="cb-act">
+          <button type="button" class="btn" id="cbLoad">지금 추천 불러오기</button>
+          <button type="button" class="btn" id="cbEven">균등 분배</button>
+          <button type="button" class="btn" id="cbFit">100%로 맞추기</button>
+          <button type="button" class="btn" id="cbClear">비우기</button>
+          <span class="sp"></span>
+          <button type="button" class="btn primary" id="cbApply">이걸로 계산</button>
+        </div>
+      </section>
+
       <div class="cols">
         <section class="card">
           <div class="rec-h"><span class="step">추천 3</span><h3 id="planTitle">퇴직연금</h3></div>
@@ -412,7 +458,7 @@ function won(v){if(!isFinite(v))return '-';const s=v<0?'−':'';let t=Math.round
 function wonRough(v){const t=Math.abs(v);if(t>=10000)return (v/10000).toFixed(t>=100000?0:1).replace(/\.0$/,'')+'억원';return Math.round(v).toLocaleString('ko-KR')+'만원';}
 const pct=(v,d=1)=>(v*100).toFixed(d).replace(/\.0$/,'')+'%';
 
-const state={plan:'dc',risk:'mid',pf:null,view:'mid'};
+const state={plan:'dc',risk:'mid',pf:null,view:'mid',custom:[]};
 const PERSONAS=[
   {age:28,income:300,plan:'dc',budget:30,risk:'aggr',retire:60,have:0},
   {age:35,income:450,plan:'irp',budget:50,risk:'mid',retire:60,have:500},
@@ -442,6 +488,13 @@ const PORTFOLIOS=[
 ];
 const pfMix=(p,age)=>p.base?mixFor(p.risk,age):{...p.mix};
 function mixStats(m){let r=0,dy=0,rw=0;Object.entries(m).forEach(([k,w])=>{r+=ASSETS[k].r*w/100;dy+=ASSETS[k].d*w/100;if(ASSETS[k].risk)rw+=w;});return {r,dy,rw};}
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const cbTotal=()=>state.custom.reduce((a,x)=>a+(+x.w||0),0);
+/* 비중을 정수로 합계 100이 되게 맞춤 (큰 나머지 우선) */
+function normW(ws){const t=ws.reduce((a,b)=>a+b,0);if(t<=0)return ws.map(()=>0);const raw=ws.map(w=>w*100/t),fl=raw.map(Math.floor);let rem=100-fl.reduce((a,b)=>a+b,0);raw.map((v,i)=>[v-fl[i],i]).sort((a,b)=>b[0]-a[0]).forEach(([,i])=>{if(rem>0){fl[i]++;rem--;}});return fl;}
+function customLines(){const rows=state.custom.filter(x=>(+x.w||0)>0);const ws=normW(rows.map(x=>+x.w));return rows.map((x,i)=>({k:x.k,name:x.name.trim(),w:ws[i]})).filter(l=>l.w>0);}
+const linesToMix=ls=>{const m={};ls.forEach(l=>{m[l.k]=(m[l.k]||0)+l.w;});return m;};
+const lineName=l=>l.name||ASSETS[l.k].name;
 function mixFor(risk,age){const m={...MIX[risk]};if(age>=50){const s=Math.min(10,m.os||0);m.os-=s;m.bond=(m.bond||0)+s;}return m;}
 
 /* 계산 */
@@ -516,8 +569,11 @@ function run(){
   const pensionAnnual=pss+irp+pssExtra;
 
   // 추천 2: 운용 비중
-  const pfSel=state.pf?PORTFOLIOS.find(p=>p.id===state.pf):null;
-  const mix=pfSel?pfMix(pfSel,age):mixFor(state.risk,age);
+  if(state.pf==='custom'&&!customLines().length)state.pf=null;
+  const isCustom=state.pf==='custom';
+  const pfSel=isCustom?{id:'custom',name:'나만의 포트폴리오'}:state.pf?PORTFOLIOS.find(p=>p.id===state.pf):null;
+  const cLines=isCustom?customLines():null;
+  const mix=isCustom?linesToMix(cLines):pfSel?pfMix(pfSel,age):mixFor(state.risk,age);
   const {r,dy,rw:riskW}=mixStats(mix);
 
   const main=project({years,annual:pensionAnnual,have,r,nonCreditedAnnual:pssExtra,retire});
@@ -555,11 +611,12 @@ function run(){
 
   // 추천 2
   const ents=Object.entries(mix).filter(([,w])=>w>0);
+  const lines=isCustom?cLines:ents.map(([k,w])=>({k,name:'',w}));
   $('#mixLead').innerHTML=pfSel
-    ?`예시 포트폴리오 <b>${pfSel.name}</b>을 적용했습니다. 위험자산 ${riskW}%${riskW>70?'로 IRP·DC 한도(70%)를 넘으므로 <b>연금저축에서만</b> 운용하세요. 예상':'로 IRP·DC 한도(70%) 안이며, 예상'} 수익률은 연 ${pct(r)}입니다(가정).<button type="button" class="reset" id="pfReset">기본 추천으로 되돌리기</button>`
+    ?`${isCustom?'직접 만든 <b>나만의 포트폴리오</b>를':`예시 포트폴리오 <b>${pfSel.name}</b>을`} 적용했습니다. 위험자산 ${riskW}%${riskW>70?'로 IRP·DC 한도(70%)를 넘으므로 <b>연금저축에서만</b> 운용하세요. 예상':'로 IRP·DC 한도(70%) 안이며, 예상'} 수익률은 연 ${pct(r)}입니다(가정).<button type="button" class="reset" id="pfReset">기본 추천으로 되돌리기</button>`
     :`${riskName}${age>=50?'이고 50대 이상이라 주식 비중을 조금 낮춘':' 기준'} 비중입니다. 위험자산 ${riskW}%로 IRP·DC 한도(70%) 안이며, 예상 수익률은 연 ${pct(r)}입니다(가정). 아래 예시 포트폴리오로 바꿔 볼 수 있습니다.`;
-  $('#mixBar').innerHTML=ents.map(([k,w])=>`<div style="flex:${w};background:${ASSETS[k].color}">${w>=12?w+'%':''}</div>`).join('');
-  $('#mixItems').innerHTML=ents.map(([k,w])=>`<div class="item"><span class="sw" style="background:${ASSETS[k].color}"></span><div><div class="t">${ASSETS[k].name}<span class="tag">${riskW>70?'연금저축에 담기':ASSETS[k].where}</span></div><div class="s">${ASSETS[k].ex}</div></div><div class="amt">${w}%<small>${budget>0?'월 '+won(budget*w/100):''}</small></div></div>`).join('');
+  $('#mixBar').innerHTML=lines.map(l=>`<div style="flex:${l.w};background:${ASSETS[l.k].color}">${l.w>=12?l.w+'%':''}</div>`).join('');
+  $('#mixItems').innerHTML=lines.map(l=>`<div class="item"><span class="sw" style="background:${ASSETS[l.k].color}"></span><div><div class="t">${esc(lineName(l))}<span class="tag">${riskW>70?'연금저축에 담기':ASSETS[l.k].where}</span></div><div class="s">${l.name?esc(ASSETS[l.k].name)+' · 수익률은 유형 가정치로 계산':ASSETS[l.k].ex}</div></div><div class="amt">${l.w}%<small>${budget>0?'월 '+won(budget*l.w/100):''}</small></div></div>`).join('');
 
   // 예시 포트폴리오
   const view=state.view||state.risk;
@@ -575,7 +632,7 @@ function run(){
       <div class="stackbar sm">${e.map(([k,w])=>`<div style="flex:${w};background:${ASSETS[k].color}"></div>`).join('')}</div>
       <ul class="pf-list">${e.map(([k,w])=>`<li><span class="sw-i" style="background:${ASSETS[k].color}"></span>${ASSETS[k].name}<b>${w}%</b></li>`).join('')}</ul>
       <dl class="pf-m"><div><dt>예상 수익률</dt><dd>연 ${pct(st.r)}</dd></div><div><dt>위험자산</dt><dd>${st.rw}%</dd></div><div><dt>예상 월 연금</dt><dd>${budget>0||have>0?C('pf-'+p.id,mon):'-'}</dd></div></dl>
-      <div class="pf-f">${st.rw<=70?'<span class="pill ok">IRP·DC·연금저축</span>':'<span class="pill warn">연금저축 전용</span>'}<button type="button" class="btn" data-pf="${p.id}">${on?'적용 중':'이걸로 계산'}</button></div>
+      <div class="pf-f">${st.rw<=70?'<span class="pill ok">IRP·DC·연금저축</span>':'<span class="pill warn">연금저축 전용</span>'}<span class="bt"><button type="button" class="btn" data-add="${p.id}" aria-label="${p.name} 나만의 포트폴리오에 담기">+ 담기</button><button type="button" class="btn" data-pf="${p.id}">${on?'적용 중':'이걸로 계산'}</button></span></div>
     </article>`;
   }).join('');
 
@@ -616,7 +673,7 @@ function run(){
   if(budget>0)talk.push(`고객님은 총급여가 5,500만원 ${yearIncome<=5500?'이하라':'을 넘어'} 연금계좌에 넣은 돈의 <b>${pct(rate)}</b>를 연말정산 때 돌려받습니다. 매달 ${won(budget)}이면 올해 약 <b>${won(refund)}</b>입니다.`);
   talk.push('같은 ETF라도 일반계좌에서는 분배금과 매매차익에 15.4%를 내지만, 연금계좌에서는 세금 없이 재투자하다가 연금으로 받을 때 <b>3.3~5.5%</b>만 냅니다.');
   if(budget>0)talk.push(A>600?'연금저축을 월 50만원까지 먼저 채우고 나머지는 IRP에 넣으시면, 공제는 최대로 받으면서 급할 때 꺼낼 수 있는 돈도 남겨 둘 수 있습니다.':'연금저축 하나로 시작하시면 공제를 받으면서도 필요할 때 인출할 수 있습니다.');
-  talk.push(`${pfSel?pfSel.name+' 포트폴리오로':riskName+' 기준으로'} ${ents.map(([k,w])=>ASSETS[k].name+' '+w+'%').join(', ')}로 나눠 담는 것을 제안드립니다. ${riskW>70?'위험자산이 70%를 넘으므로 연금저축 계좌에서 운용합니다.':'주식형은 연금저축에, TDF·채권형은 IRP에 담으면 위험자산 한도 관리가 쉽습니다.'}`);
+  talk.push(`${isCustom?'직접 구성한 포트폴리오로':pfSel?pfSel.name+' 포트폴리오로':riskName+' 기준으로'} ${lines.map(l=>lineName(l)+' '+l.w+'%').join(', ')}로 나눠 담는 것을 제안드립니다. ${riskW>70?'위험자산이 70%를 넘으므로 연금저축 계좌에서 운용합니다.':'주식형은 연금저축에, TDF·채권형은 IRP에 담으면 위험자산 한도 관리가 쉽습니다.'}`);
   if(budget>0)talk.push(`이대로 ${retire}세까지 ${years}년 모으시면 연 ${pct(r)} 가정에서 약 <b>${wonRough(main.P)}</b>이 되고, ${PN}년간 매달 약 <b>${won(monthly)}</b>을 받습니다. 수익률이 2%p 낮으면 월 ${won(sc[0].m)} 수준입니다.`);
   if(state.plan==='irp')talk.push('IRP는 연금저축과 합쳐 연 900만원까지 공제되고, 이직하실 때 받는 퇴직금도 같은 IRP에서 함께 굴릴 수 있습니다.');
   if(state.plan==='dc')talk.push('DC 적립금도 지금 어떤 상품에 들어 있는지 함께 보시죠. 원리금보장에만 있으면 TDF 등으로 일부 옮기는 방안을 검토할 수 있습니다.');
@@ -640,8 +697,9 @@ function run(){
   if(fx){fx=false;replay($('.results'),'anim');}
   fxFirst=false;
   renderRec(age,income,budget);
-  last={PN,parts,gNet:g.net,pNet:pc.out.net,refundTotal,riskW,pensionAnnual,pfName:pfSel?pfSel.name:null,age,income,budget,retire,years,rate,refund,pss,irp,pssExtra,toISA,ents,r,P:main.P,monthly,adv,talk,planName,riskName,sc};
-  try{localStorage.setItem('pension-desk-simple',JSON.stringify({age,income,budget,retire,have,plan:state.plan,risk:state.risk,pf:state.pf}));}catch(e){}
+  last={PN,parts,gNet:g.net,pNet:pc.out.net,refundTotal,riskW,pensionAnnual,pfName:pfSel?pfSel.name:null,age,income,budget,retire,years,have,rate,refund,pss,irp,pssExtra,toISA,ents,lines,r,P:main.P,monthly,adv,talk,planName,riskName,sc};
+  try{localStorage.setItem('pension-desk-simple',JSON.stringify({age,income,budget,retire,have,plan:state.plan,risk:state.risk,pf:state.pf,custom:state.custom}));}catch(e){}
+  renderCbSum();
 }
 
 ['age','income','budget','retire','have'].forEach(id=>document.getElementById(id).addEventListener('input',run));
@@ -654,14 +712,97 @@ $('#budgetChips').addEventListener('click',e=>{const b=e.target.closest('.chip')
 $('#persona').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const p=PERSONAS[+b.dataset.p];
   ['age','income','budget','retire','have'].forEach(k=>document.getElementById(k).value=p[k]);state.plan=p.plan;state.risk=p.risk;state.pf=null;state.view=p.risk;fx=true;run();burst();});
 
-function toast(m){const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2200);}
+/* ---------- 나만의 포트폴리오 ---------- */
+let cbN=0;
+const cbSave=()=>{try{const o=JSON.parse(localStorage.getItem('pension-desk-simple')||'{}');o.custom=state.custom;o.pf=state.pf;localStorage.setItem('pension-desk-simple',JSON.stringify(o));}catch(e){}};
+$('#cbAdd').innerHTML=Object.entries(ASSETS).map(([k,a])=>`<button type="button" class="chip" data-k="${k}"><i style="background:${a.color}"></i>+ ${a.name}</button>`).join('');
+function renderCbRows(){
+  const el=$('#cbRows');
+  if(!state.custom.length){el.innerHTML='<div class="cb-empty">위 버튼으로 상품 유형을 고르거나, 예시 카드의 <b>+ 담기</b>를 누르세요.</div>';return;}
+  el.innerHTML=state.custom.map((x,i)=>`<div class="cb-row" data-i="${i}">
+    <span class="sw" style="background:${ASSETS[x.k].color}"></span>
+    <select class="cb-type" aria-label="${i+1}번 상품 유형">${Object.entries(ASSETS).map(([k,a])=>`<option value="${k}"${k===x.k?' selected':''}>${a.name}</option>`).join('')}</select>
+    <input class="cb-name" type="text" maxlength="30" placeholder="상품명·티커 (선택, 예: 360750)" aria-label="${i+1}번 상품명" value="${esc(x.name)}">
+    <div class="cb-w"><input class="cb-wn" type="number" inputmode="numeric" min="0" max="100" step="5" aria-label="${i+1}번 비중" value="${x.w}"><span>%</span></div>
+    <button type="button" class="cb-del" aria-label="${i+1}번 상품 빼기">×</button>
+    <input class="cb-wr" type="range" min="0" max="100" step="5" aria-label="${i+1}번 비중 조절" value="${x.w}">
+  </div>`).join('');
+}
+function renderCbSum(){
+  const box=$('#cbSum'),tot=cbTotal(),ls=customLines();
+  if(!state.custom.length||!last){box.hidden=true;return;}
+  box.hidden=false;
+  const m=linesToMix(ls),st=mixStats(m),s=last;
+  let mon=null;
+  if(ls.length&&(s.pensionAnnual>0||s.have>0)){const pj=project({years:s.years,annual:s.pensionAnnual,have:s.have,r:st.r,nonCreditedAnnual:s.pssExtra,retire:s.retire,N:s.PN});mon=pj.out.net/(s.PN*12);}
+  const ok=tot===100,notes=[];
+  if(!ok&&tot>0)notes.push({t:'info',m:`합계가 ${tot}%입니다. 계산할 때는 지금 비율대로 100%에 맞춰 반영합니다.`});
+  if(st.rw>70)notes.push({t:'warn',m:`위험자산이 ${st.rw}%로 IRP·DC 한도(70%)를 넘습니다. 이 구성은 <b>연금저축에서만</b> 운용할 수 있습니다.`});
+  if(st.rw>70&&m.dep)notes.push({t:'warn',m:'원리금보장 상품은 연금저축에 담을 수 없습니다. 연금저축으로 운용하려면 원리금보장을 빼세요.'});
+  notes.push({t:'info',m:'상품명을 적어도 수익률은 상품의 실제 성과가 아니라 <b>유형별 가정치</b>로 계산합니다.'});
+  const ic={good:'✓',warn:'!',info:'i'};
+  box.innerHTML=`<div class="cb-total"><span>합계 <b style="color:${ok?'var(--good)':'var(--warn)'}">${tot}%</b>${ok?' · 바로 계산할 수 있습니다':tot<100?` · ${100-tot}% 남음`:` · ${tot-100}% 초과`}</span>${state.pf==='custom'?'<span class="pill sel">계산에 적용 중</span>':''}</div>
+    ${ls.length?`<div class="stackbar sm">${ls.map(l=>`<div style="flex:${l.w};background:${ASSETS[l.k].color}"></div>`).join('')}</div>`:''}
+    <dl class="pf-m"><div><dt>예상 수익률</dt><dd>${ls.length?'연 '+pct(st.r):'-'}</dd></div><div><dt>위험자산</dt><dd style="color:${st.rw>70?'var(--warn)':'inherit'}">${ls.length?st.rw+'%':'-'}</dd></div><div><dt>예상 월 연금</dt><dd>${mon!=null?won(mon):'-'}</dd></div></dl>
+    <ul class="notes">${notes.map(n=>`<li class="${n.t}"><i>${ic[n.t]}</i><span>${n.m}</span></li>`).join('')}</ul>`;
+}
+function cbChanged(structural){
+  if(structural)renderCbRows();
+  if(state.pf==='custom')run();else{renderCbSum();cbSave();}
+}
+function cbPush(k,name,w){
+  const hit=!name&&state.custom.find(x=>x.k===k&&!x.name.trim());
+  if(hit)hit.w=(+hit.w||0)+w;else if(state.custom.length<10)state.custom.push({k,name:name||'',w});else return false;
+  return true;
+}
+$('#cbAdd').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;
+  if(state.custom.length>=10){toast('상품은 10개까지 담을 수 있습니다');return;}
+  state.custom.push({k:b.dataset.k,name:'',w:Math.max(0,100-cbTotal())});cbChanged(true);
+  const rows=document.querySelectorAll('#cbRows .cb-name');if(rows.length)rows[rows.length-1].focus({preventScroll:true});});
+$('#cbRows').addEventListener('input',e=>{
+  const row=e.target.closest('.cb-row');if(!row)return;const x=state.custom[+row.dataset.i];
+  if(e.target.matches('.cb-wn,.cb-wr')){const v=clamp(Math.round(+e.target.value||0),0,100);x.w=v;
+    const other=row.querySelector(e.target.matches('.cb-wn')?'.cb-wr':'.cb-wn');other.value=v;cbChanged(false);}
+  else if(e.target.matches('.cb-name')){x.name=e.target.value;cbChanged(false);}
+});
+$('#cbRows').addEventListener('change',e=>{
+  const row=e.target.closest('.cb-row');if(!row)return;const x=state.custom[+row.dataset.i];
+  if(e.target.matches('.cb-type')){x.k=e.target.value;row.querySelector('.sw').style.background=ASSETS[x.k].color;cbChanged(false);}
+  if(e.target.matches('.cb-wn')){e.target.value=x.w;}
+});
+$('#cbRows').addEventListener('click',e=>{const b=e.target.closest('.cb-del');if(!b)return;state.custom.splice(+b.closest('.cb-row').dataset.i,1);cbChanged(true);});
+$('#cbEven').addEventListener('click',()=>{const n=state.custom.length;if(!n)return;const ws=normW(state.custom.map(()=>1));state.custom.forEach((x,i)=>x.w=ws[i]);cbChanged(true);});
+$('#cbFit').addEventListener('click',()=>{if(!cbTotal()){toast('비중을 먼저 입력하세요');return;}const ws=normW(state.custom.map(x=>+x.w||0));state.custom.forEach((x,i)=>x.w=ws[i]);cbChanged(true);});
+$('#cbClear').addEventListener('click',()=>{if(!state.custom.length)return;state.custom=[];if(state.pf==='custom'){state.pf=null;fx=true;}cbChanged(true);run();});
+$('#cbLoad').addEventListener('click',()=>{if(!last)return;state.custom=last.lines.map(l=>({k:l.k,name:l.name||'',w:l.w}));cbChanged(true);toast('지금 추천 비중을 불러왔습니다. 고쳐서 써 보세요');});
+$('#cbApply').addEventListener('click',()=>{
+  if(!cbTotal()){toast('상품을 담고 비중을 입력하세요');return;}
+  let msg='나만의 포트폴리오로 계산했습니다';
+  if(cbTotal()!==100){const ws=normW(state.custom.map(x=>+x.w||0));state.custom.forEach((x,i)=>x.w=ws[i]);msg='합계를 100%로 맞춰 계산했습니다';}
+  state.custom=state.custom.filter(x=>x.w>0);
+  state.pf='custom';fx=true;renderCbRows();run();burst();toast(msg);
+});
+$('#pfGrid').addEventListener('click',e=>{const b=e.target.closest('[data-add]');if(!b||!last)return;e.stopPropagation();
+  const p=PORTFOLIOS.find(x=>x.id===b.dataset.add);
+  if(!state.custom.length)cbN=0;
+  const n=state.custom.length?Math.max(1,cbN):0;
+  const tot=cbTotal()||1;
+  state.custom.forEach(x=>x.w=(+x.w||0)/tot*100*n/(n+1));
+  let ok=true;
+  Object.entries(pfMix(p,last.age)).filter(([,w])=>w>0).forEach(([k,w])=>{if(!cbPush(k,'',w/(n+1)))ok=false;});
+  const ws=normW(state.custom.map(x=>+x.w||0));state.custom.forEach((x,i)=>x.w=ws[i]);
+  cbN=n+1;cbChanged(true);
+  toast(!ok?'상품은 10개까지 담을 수 있습니다':n?`${p.name}을 담았습니다 · ${n+1}개를 같은 비율로 섞었습니다`:`${p.name}을 나만의 포트폴리오에 담았습니다`);
+},true);
+
+function toast(m){document.querySelectorAll('.toast').forEach(x=>x.remove());const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2200);}
 function summaryText(){
   const s=last,strip=h=>h.replace(/<[^>]+>/g,'');
   return [`[연금 상담 요약] ${new Date().toLocaleDateString('ko-KR')}`,
     `고객: ${s.age}세 · 월 소득 ${s.income}만원 · ${s.planName} · ${s.riskName}`,'',
     `■ 납입: 월 ${won(s.budget)} → 연금저축 월 ${won(s.pss/12)}${s.irp?` + IRP 월 ${won(s.irp/12)}`:''}${s.pssExtra?` + 연금저축 추가 월 ${won(s.pssExtra/12)}`:''}${s.toISA?` + ISA 월 ${won(s.toISA/12)}`:''}`,
     `■ 올해 예상 환급: ${won(s.refund)} (공제율 ${pct(s.rate)})`,
-    `■ 운용 비중${s.pfName?' ('+s.pfName+')':''}: ${s.ents.map(([k,w])=>ASSETS[k].name+' '+w+'%').join(', ')} (예상 연 ${pct(s.r)}, 가정)`,
+    `■ 운용 비중${s.pfName?' ('+s.pfName+')':''}: ${s.lines.map(l=>lineName(l)+' '+l.w+'%').join(', ')} (예상 연 ${pct(s.r)}, 가정)`,
     `■ ${s.retire}세 예상 적립금 ${wonRough(s.P)}, ${s.PN}년 수령 시 월 ${won(s.monthly)} (보수적 ${won(s.sc[0].m)} ~ 낙관적 ${won(s.sc[2].m)})`,
     `■ 일반계좌 대비 연금계좌 이점: ${won(s.adv)}`,'',
     '[상담 멘트]',...s.talk.map((t,i)=>`${i+1}. ${strip(t)}`),'',
@@ -757,8 +898,8 @@ async function buildSheet(){
     y+=40;
   }
   sec('이렇게 굴리세요'+(s.pfName?` · ${s.pfName}`:''));y+=6;
-  stack(s.ents.map(([k,w])=>({v:w,c:hex(ASSETS[k].color)})));
-  s.ents.forEach(([k,w])=>row(hex(ASSETS[k].color),ASSETS[k].name,s.riskW>70?'연금저축':ASSETS[k].where.replace('에 담기',''),`${w}%`,null));
+  stack(s.lines.map(l=>({v:l.w,c:hex(ASSETS[l.k].color)})));
+  s.lines.forEach(l=>row(hex(ASSETS[l.k].color),lineName(l),s.riskW>70?'연금저축':ASSETS[l.k].where.replace('에 담기',''),`${l.w}%`,null));
   x.fillStyle=SK.ink3;x.font=F(400,19);x.fillText(`위험자산 ${s.riskW}% · 예상 수익률 연 ${pct(s.r)} (가정)`,M,y);y+=80;
   if(s.pensionAnnual>0){
     sec('같은 돈, 연금계좌로 하면');
@@ -816,7 +957,7 @@ function customerText(){
   return [`[연금 준비 제안] ${todayStr()}`,'',
     s.budget>0?`매달 ${won(s.budget)}을 연금계좌에 넣으시면 올해 약 ${won(s.refund)}을 돌려받고, ${s.retire}세부터 매달 약 ${won(s.monthly)}(세후)을 받으실 수 있습니다.`:`${s.retire}세부터 매달 약 ${won(s.monthly)}(세후)을 받으실 수 있습니다.`,'',
     ...(s.budget>0?['■ 납입 방법',...s.parts.map(p=>`- ${p.k}: 월 ${won(p.v/12)}`),'']:[]),
-    '■ 운용 비중'+(s.pfName?` (${s.pfName})`:''),...s.ents.map(([k,w])=>`- ${ASSETS[k].name} ${w}%`),`- 예상 수익률 연 ${pct(s.r)} (가정)`,'',
+    '■ 운용 비중'+(s.pfName?` (${s.pfName})`:''),...s.lines.map(l=>`- ${lineName(l)} ${l.w}%`),`- 예상 수익률 연 ${pct(s.r)} (가정)`,'',
     `■ ${s.retire}세 예상 적립금 약 ${wonRough(s.P)}`,
     `■ 수익률별 월 연금: 보수적 ${won(s.sc[0].m)} / 기본 ${won(s.sc[1].m)} / 낙관적 ${won(s.sc[2].m)}`,
     s.pensionAnnual>0?`■ 일반계좌 대비 연금계좌가 약 ${won(s.adv)} 더 유리 (세액공제 환급 포함)`:'','',
@@ -850,7 +991,8 @@ $('#sheetCopy').addEventListener('click',()=>{
 $('#recBox').addEventListener('click',()=>{if(!recNow)return;document.getElementById('budget').value=recNow.v;fx=true;run();burst();});
 
 
-try{const s=JSON.parse(localStorage.getItem('pension-desk-simple')||'null');if(s){['age','income','budget','retire','have'].forEach(k=>{if(s[k]!=null)document.getElementById(k).value=s[k];});if(s.plan==='dc'||s.plan==='irp')state.plan=s.plan;if(s.risk){state.risk=s.risk;state.view=s.risk;}if(s.pf&&PORTFOLIOS.some(x=>x.id===s.pf))state.pf=s.pf;}}catch(e){}
+try{const s=JSON.parse(localStorage.getItem('pension-desk-simple')||'null');if(s){['age','income','budget','retire','have'].forEach(k=>{if(s[k]!=null)document.getElementById(k).value=s[k];});if(s.plan==='dc'||s.plan==='irp')state.plan=s.plan;if(s.risk){state.risk=s.risk;state.view=s.risk;}if(Array.isArray(s.custom))state.custom=s.custom.filter(x=>x&&ASSETS[x.k]).slice(0,10).map(x=>({k:x.k,name:String(x.name||'').slice(0,30),w:clamp(Math.round(+x.w||0),0,100)}));if(s.pf&&(PORTFOLIOS.some(x=>x.id===s.pf)||s.pf==='custom'))state.pf=s.pf;}}catch(e){}
+renderCbRows();
 run();
 })();
 </script>
